@@ -1,0 +1,41 @@
+from PIL import Image, ImageFilter, ImageOps
+import matplotlib.pyplot as plt
+
+# Load the image
+image_path = '/mnt/data/1687521545269 (1) (1)_Original.jpeg'
+img = Image.open(image_path)
+
+# Convert to grayscale for sketch effect
+gray = ImageOps.grayscale(img)
+
+# Invert the grayscale image
+inverted = ImageOps.invert(gray)
+
+# Apply a blur to the inverted image
+blurred = inverted.filter(ImageFilter.GaussianBlur(15))
+
+# Create the sketch effect by blending
+def dodge(front, back):
+    result = back * 255 / (255 - front)
+    result[result > 255] = 255
+    result[front == 255] = 255
+    return result.astype('uint8')
+
+import numpy as np
+gray_np = np.array(gray)
+blurred_np = np.array(blurred)
+sketch_np = dodge(blurred_np, gray_np)
+
+# Convert back to image
+sketch = Image.fromarray(sketch_np)
+
+# Show the sketch
+plt.imshow(sketch, cmap='gray')
+plt.axis('off')
+plt.show()
+
+# Save the portrait
+output_path = '/mnt/data/portrait_sketch.png'
+sketch.save(output_path)
+
+output_path
